@@ -230,7 +230,7 @@ class ContentManager
             }
 
             $content = $this->getContent($contentPath);
-            $updated = $linkRemover->remove($contentPath, $content, $removed, ! ($navigationPass && $isNavigation));
+            $updated = $linkRemover->remove($contentPath, $content, $removed, ! $navigationPass);
 
             if ($updated !== null) {
                 $pending[$contentPath] = $updated;
