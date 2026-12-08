@@ -19,7 +19,7 @@ final class CalibreAdapterTest extends TestCase
     /**
      * @var MockObject&FileSystemHelper
      */
-    private mixed $helperMock;
+    private MockObject $helperMock;
     private string $fakeCalibrePath = '/fake/path/to/ebook-convert';
     private string $fakeInputFile = '/fake/path/to/input.epub';
     private string $fakeOutputFile = '/fake/path/to/output.pdf';
