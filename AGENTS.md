@@ -8,7 +8,7 @@ books. Namespace `PhpEpub\` → `src/`, tests `PhpEpub\Test\` → `tests/`.
 ## PHP Version
 
 - Minimum: PHP 8.3 (`config.platform.php` in `composer.json` is pinned to 8.3.0)
-- Current development: PHP 8.5
+- Current development: PHP 8.6
 
 ## Code Quality
 
