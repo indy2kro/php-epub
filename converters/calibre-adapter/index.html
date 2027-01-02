@@ -159,6 +159,7 @@
 </li>
 </ul>
 <p>A relative input or output path that starts with <code>-</code> is passed to Calibre as <code>./-name</code> (<code>.\-name</code> on Windows), so Calibre never reads it as an option.</p>
+<p>Calibre's own temporary files follow the directory set with <code>TempDirectory::set()</code>; see <a href="../../advanced-usage/#temporary-files">Temporary Files</a>.</p>
 <h2 id="untrusted-books">Untrusted books<a class="headerlink" href="#untrusted-books" title="Permanent link">&para;</a></h2>
 <p>Unlike <code>TCPDFAdapter</code> and <code>DompdfAdapter</code>, which sanitise the book and confine every resource to it (see <a href="../../converter/#how-the-pdf-adapters-read-a-book">Converter</a>), <code>CalibreAdapter</code> hands the book to Calibre unchanged. Whether Calibre keeps the book's references inside the book depends on its version. When you convert books you do not trust, keep Calibre up to date, or run <code>ebook-convert</code> in a sandbox (a container, or an unprivileged user without access to files that matter).</p>
 <h2 id="usage-example">Usage Example<a class="headerlink" href="#usage-example" title="Permanent link">&para;</a></h2>

@@ -69,6 +69,16 @@
     </li>
     <li class="toctree-l2"><a class="reference internal" href="#handling-untrusted-epubs">Handling Untrusted EPUBs</a>
     </li>
+    <li class="toctree-l2"><a class="reference internal" href="#temporary-files">Temporary Files</a>
+        <ul>
+    <li class="toctree-l3"><a class="reference internal" href="#cleaning-up-after-a-fatal-error">Cleaning up after a fatal error</a>
+    </li>
+    <li class="toctree-l3"><a class="reference internal" href="#what-is-not-in-that-directory">What is not in that directory</a>
+    </li>
+        </ul>
+    </li>
+    <li class="toctree-l2"><a class="reference internal" href="#exceptions">Exceptions</a>
+    </li>
     </ul>
                   </li>
                   <li class="toctree-l1"><a class="reference internal" href="../epub3-features/">EPUB 3 Features</a>
@@ -271,6 +281,40 @@ try {
 }
 </code></pre>
 
+<h2 id="temporary-files">Temporary Files<a class="headerlink" href="#temporary-files" title="Permanent link">&para;</a></h2>
+<p>The library extracts books, packs archives and converts in the system's temporary directory (<code>sys_get_temp_dir()</code>), and deletes what it made. <code>Util\TempDirectory</code> names another directory for all of it:</p>
+<ul>
+<li><strong><code>TempDirectory::set(?string $directory): void</code></strong>: the directory for everything created from then on, in the whole process; <code>null</code> goes back to the system's. Throws an <code>Exception</code>, and keeps the previous setting, when it is not an existing, writable directory.</li>
+<li><strong><code>TempDirectory::get(): string</code></strong>: the directory in use, as an absolute path.</li>
+</ul>
+<p>Nothing else has to change: the setting reaches <code>EpubFile</code>, <code>EpubReader</code>, <code>Merger</code>, <code>Splitter</code>, <code>BookBuilder</code>, <code>KindleChecker</code> and the converters. If the directory is deleted while it is set, operations that need it throw; they never write to the system's directory instead.</p>
+<h3 id="cleaning-up-after-a-fatal-error">Cleaning up after a fatal error<a class="headerlink" href="#cleaning-up-after-a-fatal-error" title="Permanent link">&para;</a></h3>
+<p>When PHP stops a request at its time or memory limit it skips <code>catch</code>, <code>finally</code> and destructors, so the extracted book stays on the disk. Shutdown functions still run: give each request a private directory and delete it there.</p>
+<pre class="codehilite"><code class="language-php">use PhpEpub\EpubFile;
+use PhpEpub\Limits;
+use PhpEpub\Util\FileSystemHelper;
+use PhpEpub\Util\TempDirectory;
+
+$directory = sys_get_temp_dir() . '/my-app-' . bin2hex(random_bytes(16));
+mkdir($directory, 0700);
+register_shutdown_function(static function () use ($directory): void {
+    TempDirectory::set(null);
+    (new FileSystemHelper())-&gt;deleteDirectory($directory);
+});
+TempDirectory::set($directory);
+
+$epubFile = EpubFile::open($uploadedPath, limits: Limits::web());
+</code></pre>
+
+<p>A long-running worker (Octane, a queue) keeps the setting between requests and jobs: call <code>TempDirectory::set(null)</code> after each. Threads have a setting each.</p>
+<h3 id="what-is-not-in-that-directory">What is not in that directory<a class="headerlink" href="#what-is-not-in-that-directory" title="Permanent link">&para;</a></h3>
+<ul>
+<li><code>save()</code> and <code>ZipHandler::compress()</code> write a temporary file next to their target, and <code>XmlParser::save()</code> next to the file it replaces.</li>
+<li>Calibre is started with <code>TMPDIR</code>, <code>TEMP</code>, <code>TMP</code> and <code>CALIBRE_TEMP_DIR</code> naming the directory, so its files go there too; its configuration and caches do not.</li>
+<li>Two libraries of Dompdf always use the system's directory: php-svg-lib for a raster image inside an SVG image (it deletes the file), and php-font-lib for a WOFF font that a book loads without <code>format("woff")</code> (it leaves the file). To cover them, set PHP's <code>sys_temp_dir</code> in <code>php.ini</code>.</li>
+<li>TCPDF 7 writes no temporary files of its own here. TCPDF 6 uses its <code>K_PATH_CACHE</code> constant: define it before TCPDF is loaded.</li>
+</ul>
+<h2 id="exceptions">Exceptions<a class="headerlink" href="#exceptions" title="Permanent link">&para;</a></h2>
 <p>All exceptions extend <code>PhpEpub\Exception</code>:</p>
 <ul>
 <li><code>InvalidEpubException</code>: invalid structure or a path outside the book; <code>XmlException</code> (a subclass) for unparseable or unsafe XML.</li>

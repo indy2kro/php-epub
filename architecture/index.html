@@ -93,6 +93,8 @@
     </li>
     <li class="toctree-l3"><a class="reference internal" href="#ziphandler">ZipHandler</a>
     </li>
+    <li class="toctree-l3"><a class="reference internal" href="#tempdirectory">TempDirectory</a>
+    </li>
     <li class="toctree-l3"><a class="reference internal" href="#cleanup">Cleanup</a>
     </li>
     <li class="toctree-l3"><a class="reference internal" href="#merge-and-split">Merge and Split</a>
@@ -234,6 +236,8 @@
 <p><code>Parser</code> reads <code>META-INF/container.xml</code> and locates and checks the OPF; problems reading systems tolerate (a wrong <code>mimetype</code>, a broken NCX) are left to <code>Validator</code>. <code>XmlParser</code> loads XML without network access and rejects entity declarations.</p>
 <h3 id="ziphandler">ZipHandler<a class="headerlink" href="#ziphandler" title="Permanent link">&para;</a></h3>
 <p>Extracts archives with limits (entry count, total size, compression ratio; <code>Limits</code> builds one) and writes OCF-valid archives (<code>mimetype</code> first and uncompressed, <code>/</code> separators).</p>
+<h3 id="tempdirectory">TempDirectory<a class="headerlink" href="#tempdirectory" title="Permanent link">&para;</a></h3>
+<p><code>Util\TempDirectory</code> holds the process-wide directory for temporary files (the system's by default). Every class that needs one asks it, never <code>sys_get_temp_dir()</code> or <code>tempnam()</code> directly. See <a href="../advanced-usage/#temporary-files">Temporary Files</a>.</p>
 <h3 id="cleanup">Cleanup<a class="headerlink" href="#cleanup" title="Permanent link">&para;</a></h3>
 <p><code>EpubFile::compress()</code> runs <code>Cleanup\Cleanup</code>, which applies the actions of a <code>CleanupOptions</code> (unreferenced and stray files, scripts, remote references, unused fonts, image recompression) to the loaded book and returns a <code>CleanupReport</code>. <code>Cleanup\ReferenceGraph</code> decides which manifest files are reachable from the spine, navigation, NCX and cover by following references through XHTML, SVG, SMIL and CSS; unreadable content is treated conservatively. See <a href="../cleanup/">Cleanup and Compression</a>.</p>
 <h3 id="merge-and-split">Merge and Split<a class="headerlink" href="#merge-and-split" title="Permanent link">&para;</a></h3>
