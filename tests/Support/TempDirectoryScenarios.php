@@ -27,12 +27,13 @@ final class TempDirectoryScenarios
 {
     /**
      * Each prepares its books in a work directory and returns the operation that needs temporary files.
+     * Without the GD extension Dompdf cannot draw the book's transparent image, so its scenario is left out.
      *
      * @return array<string, Closure(string): (Closure(): mixed)>
      */
     public static function all(): array
     {
-        return [
+        $scenarios = [
             'open' => static function (string $work): Closure {
                 $path = self::book()->buildEpub($work . '/open.epub');
 
@@ -106,6 +107,12 @@ final class TempDirectoryScenarios
             },
             'run a program' => static fn (string $work): Closure => static fn (): array => (new FileSystemHelper())->runProcess([PHP_BINARY, '-r', 'echo 1;'], 30),
         ];
+
+        if (! extension_loaded('gd')) {
+            unset($scenarios['PDF with Dompdf']);
+        }
+
+        return $scenarios;
     }
 
     /**
