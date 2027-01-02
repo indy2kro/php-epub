@@ -17,6 +17,7 @@ use PhpEpub\Util\CoverLocator;
 use PhpEpub\Util\FileSystemHelper;
 use PhpEpub\Util\PathResolver;
 use PhpEpub\Util\SpineText;
+use PhpEpub\Util\TempDirectory;
 use PhpEpub\Util\XhtmlFragment;
 use PhpEpub\Util\XmlText;
 use SimpleXMLElement;
@@ -200,7 +201,7 @@ class EpubFile
      */
     private static function withScratchArchive(\Closure $use): mixed
     {
-        $directory = sys_get_temp_dir() . DIRECTORY_SEPARATOR . 'epubio_' . bin2hex(random_bytes(16));
+        $directory = TempDirectory::get() . DIRECTORY_SEPARATOR . 'epubio_' . bin2hex(random_bytes(16));
         @mkdir($directory, 0700) || throw new Exception("Failed to create temporary directory: {$directory}");
 
         try {
@@ -497,7 +498,7 @@ class EpubFile
         $this->cleanupQuietly();
 
         // Unpredictable name and owner-only permissions: the extracted book may be private.
-        $directory = sys_get_temp_dir() . DIRECTORY_SEPARATOR . 'epub_' . bin2hex(random_bytes(16));
+        $directory = TempDirectory::get() . DIRECTORY_SEPARATOR . 'epub_' . bin2hex(random_bytes(16));
         @mkdir($directory, 0700) || throw new Exception("Failed to create temporary directory: {$directory}");
         $this->tempDir = $directory;
 

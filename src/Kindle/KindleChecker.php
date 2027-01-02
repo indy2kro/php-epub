@@ -9,6 +9,7 @@ use PhpEpub\Exception;
 use PhpEpub\ManifestItem;
 use PhpEpub\Util\FileSystemHelper;
 use PhpEpub\Util\PathResolver;
+use PhpEpub\Util\TempDirectory;
 use PhpEpub\ValidationIssue;
 use PhpEpub\ZipHandler;
 
@@ -83,7 +84,7 @@ final readonly class KindleChecker
     /**
      * @return list<ValidationIssue> Errors and warnings with codes starting with "KINDLE_", each with a fix hint.
      *
-     * @throws Exception If the book is not loaded.
+     * @throws Exception If the book is not loaded, or the temporary directory cannot be written to.
      */
     public function check(): array
     {
@@ -105,6 +106,8 @@ final readonly class KindleChecker
      * edits not yet saved (a few hundred bytes of the OPF) are not counted.
      *
      * @return list<ValidationIssue>
+     *
+     * @throws Exception If the scratch archive cannot be created.
      */
     private function checkSize(string $root): array
     {
@@ -121,13 +124,7 @@ final readonly class KindleChecker
             return [];
         }
 
-        $archive = tempnam(sys_get_temp_dir(), 'epub-size-');
-        // No scratch file can be refused in a test.
-        // @codeCoverageIgnoreStart
-        if ($archive === false) {
-            return [];
-        }
-        // @codeCoverageIgnoreEnd
+        $archive = TempDirectory::createFile('epub-size-');
 
         try {
             (new ZipHandler())->compress($root, $archive);

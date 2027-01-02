@@ -8,6 +8,7 @@ use PhpEpub\ConversionException;
 use PhpEpub\Exception;
 use PhpEpub\Util\FileSystemHelper;
 use PhpEpub\Util\ProcessTimeoutException;
+use PhpEpub\Util\TempDirectory;
 use PhpEpub\ZipHandler;
 
 class CalibreAdapter implements ConverterInterface
@@ -74,7 +75,9 @@ class CalibreAdapter implements ConverterInterface
         $calibrePath = $this->calibrePath();
 
         if (is_dir($inputFile)) {
-            $temporaryEpub = sys_get_temp_dir() . DIRECTORY_SEPARATOR . 'calibre_' . bin2hex(random_bytes(8)) . '.epub';
+            $temporaryDirectory = TempDirectory::get();
+            is_dir($temporaryDirectory) || throw new ConversionException("The temporary directory does not exist: {$temporaryDirectory}");
+            $temporaryEpub = $temporaryDirectory . DIRECTORY_SEPARATOR . 'calibre_' . bin2hex(random_bytes(8)) . '.epub';
             $this->zipHandler->compress($inputFile, $temporaryEpub);
 
             try {

@@ -9,6 +9,7 @@ use PhpEpub\ConversionException;
 use PhpEpub\Exception;
 use PhpEpub\Limits;
 use PhpEpub\Util\FileSystemHelper;
+use PhpEpub\Util\TempDirectory;
 use TCPDF;
 use Throwable;
 
@@ -164,7 +165,7 @@ class TCPDFAdapter implements LimitsAwareConverter
     {
         // Inlined SVGs are written here for TCPDF (see svgImagesAsFiles()); a private directory,
         // so TCPDF can be allowed to read it without the rest of the system temp dir.
-        $svgDirectory = sys_get_temp_dir() . DIRECTORY_SEPARATOR . 'epub_pdf_' . bin2hex(random_bytes(16));
+        $svgDirectory = TempDirectory::get() . DIRECTORY_SEPARATOR . 'epub_pdf_' . bin2hex(random_bytes(16));
         @mkdir($svgDirectory, 0700) || throw new ConversionException("Failed to create temporary directory: {$svgDirectory}");
 
         try {

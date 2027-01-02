@@ -11,6 +11,7 @@ use PhpEpub\ConversionException;
 use PhpEpub\Exception;
 use PhpEpub\Limits;
 use PhpEpub\Util\FileSystemHelper;
+use PhpEpub\Util\TempDirectory;
 use Throwable;
 
 class DompdfAdapter implements LimitsAwareConverter
@@ -115,7 +116,7 @@ class DompdfAdapter implements LimitsAwareConverter
         // Dompdf stores the fonts it loads (the book's @font-face fonts) and a registry of them in its
         // font directory, by default inside vendor/: give every conversion its own, deleted afterwards,
         // so books leave nothing behind and cannot affect each other's fonts.
-        $fontDirectory = sys_get_temp_dir() . DIRECTORY_SEPARATOR . 'epub_fonts_' . bin2hex(random_bytes(16));
+        $fontDirectory = TempDirectory::get() . DIRECTORY_SEPARATOR . 'epub_fonts_' . bin2hex(random_bytes(16));
         @mkdir($fontDirectory, 0700) || throw new ConversionException("Failed to create temporary directory: {$fontDirectory}");
 
         try {
@@ -174,6 +175,10 @@ class DompdfAdapter implements LimitsAwareConverter
         $options->setIsRemoteEnabled(false);
         $options->setIsPhpEnabled(false);
         $options->setIsJavascriptEnabled(false);
+        // Dompdf buffers images and fonts there. It ignores a path it does not accept, without an error.
+        $temporaryDirectory = TempDirectory::get();
+        $options->setTempDir($temporaryDirectory);
+        $options->getTempDir() === $temporaryDirectory || throw new ConversionException("Dompdf cannot use the temporary directory: {$temporaryDirectory}");
         $options->setChroot([$root === false ? $epubDirectory : $root]);
         if ($this->fontDirectory !== null) {
             $options->setFontDir($this->fontDirectory);
