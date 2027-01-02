@@ -37,8 +37,8 @@ class FileSystemHelper
         $command[0] = $program;
 
         // Output goes to a file, not a pipe: pipes cannot be polled on Windows.
-        $outputFile = (string) tempnam(sys_get_temp_dir(), 'epub_proc_');
-        $output = $outputFile === '' ? false : @fopen($outputFile, 'w');
+        $outputFile = TempDirectory::createFile('epub_proc_');
+        $output = @fopen($outputFile, 'w');
 
         try {
             $process = $output === false ? false : $this->startProcess($command, $output);
@@ -55,9 +55,7 @@ class FileSystemHelper
             if (is_resource($output)) {
                 fclose($output);
             }
-            if ($outputFile !== '') {
-                @unlink($outputFile);
-            }
+            @unlink($outputFile);
         }
     }
 
@@ -122,7 +120,8 @@ class FileSystemHelper
     }
 
     /**
-     * Starts the program with stdout and stderr on one handle (and so one file offset), like 2>&1.
+     * Starts the program with stdout and stderr on one handle (and so one file offset), like 2>&1, and with its
+     * temporary files in the directory set with TempDirectory.
      *
      * @param non-empty-list<string> $command
      * @param resource $output
@@ -133,7 +132,7 @@ class FileSystemHelper
     {
         $nullDevice = DIRECTORY_SEPARATOR === '\\' ? 'NUL' : '/dev/null';
 
-        return @proc_open($command, [0 => ['file', $nullDevice, 'r'], 1 => $output, 2 => $output], $pipes);
+        return @proc_open($command, [0 => ['file', $nullDevice, 'r'], 1 => $output, 2 => $output], $pipes, null, TempDirectory::processEnvironment());
     }
 
     protected function isWindows(): bool

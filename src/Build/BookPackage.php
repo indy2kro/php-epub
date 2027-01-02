@@ -7,6 +7,7 @@ namespace PhpEpub\Build;
 use PhpEpub\BookTemplate;
 use PhpEpub\BuildException;
 use PhpEpub\Util\FileSystemHelper;
+use PhpEpub\Util\TempDirectory;
 use PhpEpub\ZipException;
 use PhpEpub\ZipHandler;
 
@@ -136,7 +137,7 @@ final class BookPackage
      */
     private static function archive(array $files): string
     {
-        $directory = sys_get_temp_dir() . DIRECTORY_SEPARATOR . 'epubbuild_' . bin2hex(random_bytes(16));
+        $directory = TempDirectory::get() . DIRECTORY_SEPARATOR . 'epubbuild_' . bin2hex(random_bytes(16));
         @mkdir($directory, 0700) || throw new BuildException("Failed to create temporary directory: {$directory}");
         $helper = new FileSystemHelper();
 

@@ -81,6 +81,9 @@ bundles the `ZipHandler` and `XmlParser` limits and the content-document size ca
 - `Kindle\KindleChecker` reports what Kindle / KDP would reject or mangle; it only reads the book.
 - `BookSummary::of()` collects an `EpubFile` or `EpubReader` into one plain array (also behind `toArray()`), with word
   count and reading time; `Util\WordCount` does the counting.
+- `Util\TempDirectory` is the process-wide directory for temporary files. New code that needs one uses `TempDirectory::get()` or
+  `createFile()`, never `sys_get_temp_dir()` or `tempnam()` (which falls back to the system directory silently), and gets a
+  scenario in `tests/Support/TempDirectoryScenarios.php`.
 - Core classes accept their collaborators as optional constructor arguments, which the tests use:
 
   ```php

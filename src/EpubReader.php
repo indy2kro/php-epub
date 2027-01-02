@@ -9,6 +9,7 @@ use PhpEpub\Util\FileSystemHelper;
 use PhpEpub\Util\HtmlText;
 use PhpEpub\Util\PathResolver;
 use PhpEpub\Util\SpineText;
+use PhpEpub\Util\TempDirectory;
 use PhpEpub\Util\WordCount;
 use SimpleXMLElement;
 use ZipArchive;
@@ -537,7 +538,7 @@ final class EpubReader
      */
     private static function scratchArchive(): array
     {
-        $directory = sys_get_temp_dir() . DIRECTORY_SEPARATOR . 'epubio_' . bin2hex(random_bytes(16));
+        $directory = TempDirectory::get() . DIRECTORY_SEPARATOR . 'epubio_' . bin2hex(random_bytes(16));
         @mkdir($directory, 0700) || throw new Exception("Failed to create temporary directory: {$directory}");
 
         return [$directory, $directory . DIRECTORY_SEPARATOR . 'book.epub'];

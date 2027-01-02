@@ -13,6 +13,8 @@ The `CalibreAdapter` class converts EPUB files to other formats (MOBI, AZW3, PDF
 
 A relative input or output path that starts with `-` is passed to Calibre as `./-name` (`.\-name` on Windows), so Calibre never reads it as an option.
 
+Calibre's own temporary files follow the directory set with `TempDirectory::set()`; see [Temporary Files](../advanced-usage.md#temporary-files).
+
 ## Untrusted books
 
 Unlike `TCPDFAdapter` and `DompdfAdapter`, which sanitise the book and confine every resource to it (see [Converter](../converter.md#how-the-pdf-adapters-read-a-book)), `CalibreAdapter` hands the book to Calibre unchanged. Whether Calibre keeps the book's references inside the book depends on its version. When you convert books you do not trust, keep Calibre up to date, or run `ebook-convert` in a sandbox (a container, or an unprivileged user without access to files that matter).

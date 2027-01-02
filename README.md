@@ -144,6 +144,18 @@ $epubFile->close();
 
 See [EpubReader and Limits](docs/epub-reader.md).
 
+A time or memory limit fatal error skips every `finally` block and destructor. To leave no book behind then, put the library's temporary files in a private directory and delete it in a shutdown function:
+
+```php
+use PhpEpub\Util\FileSystemHelper;
+use PhpEpub\Util\TempDirectory;
+
+register_shutdown_function(static fn () => (new FileSystemHelper())->deleteDirectory($privateDirectory));
+TempDirectory::set($privateDirectory); // null goes back to the system's directory
+```
+
+See [Temporary Files](https://indy2kro.github.io/php-epub/advanced-usage/#temporary-files).
+
 ### Shrinking
 
 ```php

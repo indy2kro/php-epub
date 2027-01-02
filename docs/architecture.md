@@ -69,6 +69,9 @@ Reads and edits the EPUB 3 navigation document's `toc` nav and the EPUB 2 NCX as
 ### ZipHandler
 Extracts archives with limits (entry count, total size, compression ratio; `Limits` builds one) and writes OCF-valid archives (`mimetype` first and uncompressed, `/` separators).
 
+### TempDirectory
+`Util\TempDirectory` holds the process-wide directory for temporary files (the system's by default). Every class that needs one asks it, never `sys_get_temp_dir()` or `tempnam()` directly. See [Temporary Files](advanced-usage.md#temporary-files).
+
 ### Cleanup
 `EpubFile::compress()` runs `Cleanup\Cleanup`, which applies the actions of a `CleanupOptions` (unreferenced and stray files, scripts, remote references, unused fonts, image recompression) to the loaded book and returns a `CleanupReport`. `Cleanup\ReferenceGraph` decides which manifest files are reachable from the spine, navigation, NCX and cover by following references through XHTML, SVG, SMIL and CSS; unreadable content is treated conservatively. See [Cleanup and Compression](cleanup.md).
 
